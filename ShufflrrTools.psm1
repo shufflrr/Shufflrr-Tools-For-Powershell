@@ -371,9 +371,12 @@ Your file has been downloaded.
             $FolderContents = Invoke-RestMethod -Uri "$Site/api/folders/$FolderID/contents" -WebSession $Global:ShufflrrSession
             $FolderList = [Collections.Generic.List[Object]]($FolderContents)
             $FolderIndex = $FolderList.FindIndex( {$args[0].name -eq "$($FolderTree[1])" } )
+            If ($FolderIndex -eq -1) {
+                Write-Error "Sorry, the file `"$ShufflrrPath`" does not exist." -ErrorAction Stop
+            }
 
             Try {
-                $Download = Invoke-RestMethod -Uri "$($FolderList.downloadUrl[$FolderIndex])" -WebSession $Global:ShufflrrSession -OutFile "$($FilePath)\$($FolderList.name[$FolderIndex])" -ErrorAction Stop
+                $Download = Invoke-RestMethod -Uri "$($FolderList[$FolderIndex].downloadUrl)" -WebSession $Global:ShufflrrSession -OutFile "$($FilePath)\$($FolderList[$FolderIndex].name)" -ErrorAction Stop
                 $Download
             }
             Catch {
@@ -402,8 +405,11 @@ Your file has been downloaded.
                     If ($i -eq ($FolderDepth - 1)) {
                         $f = $i + 1
                         $FolderIndex = $FolderList.FindIndex( {$args[0].name -eq $FolderTree[$f] } )
+                        If ($FolderIndex -eq -1) {
+                            Write-Error "Sorry, the file `"$ShufflrrPath`" does not exist." -ErrorAction Stop
+                        }
                         Try {
-                            $Download = Invoke-RestMethod -Uri "$($FolderList.downloadUrl)" -WebSession $Global:ShufflrrSession -OutFile "$($FilePath)\$($FolderList.name)" -ErrorAction Stop
+                            $Download = Invoke-RestMethod -Uri "$($FolderList[$FolderIndex].downloadUrl)" -WebSession $Global:ShufflrrSession -OutFile "$($FilePath)\$($FolderList[$FolderIndex].name)" -ErrorAction Stop
                             $Download
                             Write-Output "Your file has been downloaded."
                         }
@@ -664,14 +670,16 @@ Your file has been deleted.
             $FolderContents = Invoke-RestMethod -Uri "$Site/api/folders/$FolderID/contents" -WebSession $Global:ShufflrrSession
             $FolderList = [Collections.Generic.List[Object]]($FolderContents)
             $FolderIndex = $FolderList.FindIndex( {$args[0].name -eq "$($FolderTree[1])" } )
+            If ($FolderIndex -eq -1) {
+                Write-Error "Sorry, the file `"$ShufflrrFile`" does not exist." -ErrorAction Stop
+            }
 
             Try {
-                $DeleteFile = Invoke-RestMethod -Uri "$($Site)/api/files/$($FolderList.id[$FolderIndex])" -WebSession $Global:ShufflrrSession -Method Delete -Headers $Headers -Body "{ }"
+                $DeleteFile = Invoke-RestMethod -Uri "$($Site)/api/files/$($FolderList[$FolderIndex].id)" -WebSession $Global:ShufflrrSession -Method Delete -Headers $Headers -Body "{ }"
                 $DeleteFile
 				Write-Output "`nYour file has been deleted.`n"
             }
             Catch {
-                Return $DeleteFile
                 Write-Error "Sorry, the file could not be deleted at this time. Please check your connection and credentials and try again." -ErrorAction Stop
             }
         }
@@ -701,7 +709,7 @@ Your file has been deleted.
                             Write-Error "Sorry, the file `"$ShufflrrFile`" does not exist." -ErrorAction Stop
                         }
                         Try {
-                            $DeleteFile = Invoke-RestMethod -Uri "$($Site)/api/files/$($FolderList.id[$FolderIndex])" -WebSession $Global:ShufflrrSession -Method Delete -Headers $Headers -Body "{ }"
+                            $DeleteFile = Invoke-RestMethod -Uri "$($Site)/api/files/$($FolderList[$FolderIndex].id)" -WebSession $Global:ShufflrrSession -Method Delete -Headers $Headers -Body "{ }"
                             $DeleteFile
                             Write-Output "`nYour file has been deleted.`n"
                         }
